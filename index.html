@@ -488,7 +488,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-5 sm:p-7">
-        <div id="modalArtwork" class="md:col-span-7 rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80 h-[42vh] sm:h-[58vh] min-h-[300px] max-h-[560px] flex items-center justify-center p-3 overflow-hidden">
+        <div id="modalArtwork" class="md:col-span-7 rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80 h-[55vh] sm:h-[70vh] min-h-[360px] max-h-[680px] flex items-center justify-center p-2 overflow-hidden">
           <!-- Arte SVG del producto -->
         </div>
 
@@ -515,12 +515,41 @@
               <span class="text-xs text-mvGrey-500">Precio por unidad orientativo</span>
               <span id="modalPrice" class="font-display text-2xl font-extrabold text-mvGrey-900">0,00 €</span>
             </div>
+            <div class="flex items-center justify-between gap-3 bg-mvGrey-50 border border-mvGrey-200 rounded-xl p-2.5">
+              <span class="text-xs font-semibold text-mvGrey-700">Unidades</span>
+              <div class="inline-flex items-center rounded-lg bg-white border border-mvGrey-200">
+                <button
+                  id="modalQtyDec"
+                  type="button"
+                  class="w-9 h-9 flex items-center justify-center text-mvGrey-700 hover:bg-mvGrey-100 rounded-l-lg font-bold text-base cursor-pointer"
+                  aria-label="Reducir unidades"
+                >−</button>
+                <input
+                  id="modalQtyInput"
+                  type="number"
+                  min="1"
+                  value="1"
+                  class="w-12 h-9 text-center text-sm font-bold text-mvGrey-900 border-x border-mvGrey-200 focus:outline-none"
+                  aria-label="Cantidad de unidades"
+                />
+                <button
+                  id="modalQtyInc"
+                  type="button"
+                  class="w-9 h-9 flex items-center justify-center text-mvGrey-700 hover:bg-mvGrey-100 rounded-r-lg font-bold text-base cursor-pointer"
+                  aria-label="Aumentar unidades"
+                >+</button>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between text-sm">
+              <span class="font-semibold text-mvGrey-700">Total</span>
+              <span id="modalTotalPrice" class="font-display text-lg font-extrabold text-mvOrange-600">0,00 €</span>
+            </div>
             <button
               id="modalAddBtn"
               type="button"
               class="w-full py-3 px-4 rounded-xl bg-mvOrange-600 hover:bg-mvOrange-500 text-white font-semibold text-sm shadow-md shadow-mvOrange-600/20 transition cursor-pointer"
             >
-              Añadir unidad a la cesta
+              Añadir a la cesta
             </button>
           </div>
         </div>
@@ -5030,11 +5059,23 @@
     // MODAL DE VISTA RÁPIDA
     // =====================================================================
     let activeModalSku = null;
+    let activeModalQty = 1;
+
+    function updateModalTotal() {
+      const item = activeCatalog.find(p => p.sku === activeModalSku);
+      const totalEl = document.getElementById('modalTotalPrice');
+      const qtyInput = document.getElementById('modalQtyInput');
+      if (qtyInput) qtyInput.value = String(activeModalQty);
+      if (item && totalEl) {
+        totalEl.textContent = formatEur(item.unidadPrice * activeModalQty);
+      }
+    }
 
     function openProductModal(sku) {
       const item = activeCatalog.find(p => p.sku === sku);
       if (!item) return;
       activeModalSku = item.sku;
+      activeModalQty = 1;
 
       document.getElementById('modalSku').textContent = item.sku;
       document.getElementById('modalCategory').textContent = item.category;
@@ -5044,6 +5085,7 @@
       document.getElementById('modalStock').textContent = item.stock;
       document.getElementById('modalPrice').textContent = formatEur(item.unidadPrice);
       document.getElementById('modalArtwork').innerHTML = renderProductArtwork(item, false, 'high');
+      updateModalTotal();
 
       const modal = document.getElementById('productModal');
       modal.classList.remove('hidden');
@@ -5077,7 +5119,7 @@
       saveCart();
       renderCartUI();
       if (deltaBoxes > 0) {
-        showToast(`Añadida 1 ud de ${item.sku} a tu pedido`);
+        showToast(`Añadida(s) ${deltaBoxes} ${deltaBoxes === 1 ? 'ud' : 'uds'} de ${item.sku} a tu pedido`);
       }
     }
 
@@ -5322,9 +5364,24 @@
       document.getElementById('productModal')?.addEventListener('click', e => {
         if (e.target.id === 'productModal') closeProductModal();
       });
+      document.getElementById('modalQtyDec')?.addEventListener('click', () => {
+        if (activeModalQty > 1) {
+          activeModalQty -= 1;
+          updateModalTotal();
+        }
+      });
+      document.getElementById('modalQtyInc')?.addEventListener('click', () => {
+        activeModalQty += 1;
+        updateModalTotal();
+      });
+      document.getElementById('modalQtyInput')?.addEventListener('input', e => {
+        const val = parseInt(e.target.value, 10);
+        activeModalQty = Number.isInteger(val) && val > 0 ? val : 1;
+        updateModalTotal();
+      });
       document.getElementById('modalAddBtn')?.addEventListener('click', () => {
         if (activeModalSku) {
-          addToCart(activeModalSku, 1);
+          addToCart(activeModalSku, activeModalQty);
           closeProductModal();
         }
       });
