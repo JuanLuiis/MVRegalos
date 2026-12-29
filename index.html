@@ -477,7 +477,7 @@
        MODAL 1: VISTA RÁPIDA DE PRODUCTO MAYORISTA
   ====================================================================== -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-mvGrey-900/60 backdrop-blur-xs">
-    <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[94vh] overflow-y-auto shadow-float border border-mvGrey-200 animate-[fadeIn_0.2s_ease]">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-float border border-mvGrey-200 animate-[fadeIn_0.2s_ease]">
       <div class="flex items-center justify-between px-6 py-4 border-b border-mvGrey-100">
         <span id="modalSku" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-mvGrey-100 text-mvGrey-700">SKU</span>
         <button id="closeModalBtn" type="button" class="p-2 rounded-xl text-mvGrey-500 hover:bg-mvGrey-100 hover:text-mvGrey-900 transition cursor-pointer" aria-label="Cerrar vista rápida">
@@ -487,12 +487,12 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-4 sm:p-6">
-        <div id="modalArtwork" class="md:col-span-8 rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80 h-[52vh] sm:h-[68vh] min-h-[340px] max-h-[680px] flex items-center justify-center p-1 overflow-hidden">
-          <!-- Arte SVG o imagen del producto -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-5 sm:p-7">
+        <div id="modalArtwork" class="md:col-span-7 rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80 h-[42vh] sm:h-[58vh] min-h-[300px] max-h-[560px] flex items-center justify-center p-3 overflow-hidden">
+          <!-- Arte SVG del producto -->
         </div>
 
-        <div class="md:col-span-4 flex flex-col justify-between space-y-4">
+        <div class="md:col-span-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2.5">
             <span id="modalCategory" class="text-xs font-semibold text-mvOrange-600 uppercase tracking-wider">Categoría</span>
             <h3 id="modalTitle" class="font-display text-xl font-extrabold text-mvGrey-900">Título</h3>
@@ -511,43 +511,16 @@
           </div>
 
           <div class="pt-3 border-t border-mvGrey-100 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-mvGrey-700">Unidades</span>
-              <div class="inline-flex items-center rounded-xl bg-mvGrey-50 border border-mvGrey-200">
-                <button
-                  id="modalQtyDec"
-                  type="button"
-                  class="w-9 h-9 flex items-center justify-center text-mvGrey-700 hover:bg-mvGrey-200 rounded-l-xl font-bold cursor-pointer"
-                  aria-label="Restar unidad"
-                >−</button>
-                <input
-                  id="modalQtyInput"
-                  type="number"
-                  min="1"
-                  value="1"
-                  class="w-12 text-center bg-transparent text-sm font-bold text-mvGrey-900 focus:outline-none"
-                  aria-label="Cantidad de unidades"
-                />
-                <button
-                  id="modalQtyInc"
-                  type="button"
-                  class="w-9 h-9 flex items-center justify-center text-mvGrey-700 hover:bg-mvGrey-200 rounded-r-xl font-bold cursor-pointer"
-                  aria-label="Sumar unidad"
-                >+</button>
-              </div>
-            </div>
-
             <div class="flex items-baseline justify-between">
-              <span class="text-xs text-mvGrey-500">Total según unidades</span>
+              <span class="text-xs text-mvGrey-500">Precio por unidad orientativo</span>
               <span id="modalPrice" class="font-display text-2xl font-extrabold text-mvGrey-900">0,00 €</span>
             </div>
-
             <button
               id="modalAddBtn"
               type="button"
               class="w-full py-3 px-4 rounded-xl bg-mvOrange-600 hover:bg-mvOrange-500 text-white font-semibold text-sm shadow-md shadow-mvOrange-600/20 transition cursor-pointer"
             >
-              Añadir a la cesta
+              Añadir unidad a la cesta
             </button>
           </div>
         </div>
@@ -5057,22 +5030,11 @@
     // MODAL DE VISTA RÁPIDA
     // =====================================================================
     let activeModalSku = null;
-    let activeModalSku = null;
-    let activeModalUnitPrice = 0;
-
-    function updateModalTotal() {
-      const qtyInput = document.getElementById('modalQtyInput');
-      const priceEl = document.getElementById('modalPrice');
-      const qty = Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1);
-      if (qtyInput) qtyInput.value = String(qty);
-      if (priceEl) priceEl.textContent = formatEur(activeModalUnitPrice * qty);
-    }
 
     function openProductModal(sku) {
       const item = activeCatalog.find(p => p.sku === sku);
       if (!item) return;
       activeModalSku = item.sku;
-      activeModalUnitPrice = Number(item.unidadPrice || 0);
 
       document.getElementById('modalSku').textContent = item.sku;
       document.getElementById('modalCategory').textContent = item.category;
@@ -5080,11 +5042,8 @@
       document.getElementById('modalDescription').textContent = item.description;
       document.getElementById('modalPackInfo').textContent = `${item.unidadLabel} (${item.unitsPerPack} uds)`;
       document.getElementById('modalStock').textContent = item.stock;
+      document.getElementById('modalPrice').textContent = formatEur(item.unidadPrice);
       document.getElementById('modalArtwork').innerHTML = renderProductArtwork(item, false, 'high');
-
-      const qtyInput = document.getElementById('modalQtyInput');
-      if (qtyInput) qtyInput.value = '1';
-      updateModalTotal();
 
       const modal = document.getElementById('productModal');
       modal.classList.remove('hidden');
@@ -5363,29 +5322,9 @@
       document.getElementById('productModal')?.addEventListener('click', e => {
         if (e.target.id === 'productModal') closeProductModal();
       });
-            document.getElementById('modalQtyDec')?.addEventListener('click', () => {
-        const qtyInput = document.getElementById('modalQtyInput');
-        if (!qtyInput) return;
-        const current = Math.max(1, parseInt(qtyInput.value || '1', 10) || 1);
-        qtyInput.value = String(Math.max(1, current - 1));
-        updateModalTotal();
-      });
-
-      document.getElementById('modalQtyInc')?.addEventListener('click', () => {
-        const qtyInput = document.getElementById('modalQtyInput');
-        if (!qtyInput) return;
-        const current = Math.max(1, parseInt(qtyInput.value || '1', 10) || 1);
-        qtyInput.value = String(current + 1);
-        updateModalTotal();
-      });
-
-      document.getElementById('modalQtyInput')?.addEventListener('input', updateModalTotal);
-
       document.getElementById('modalAddBtn')?.addEventListener('click', () => {
         if (activeModalSku) {
-          const qtyInput = document.getElementById('modalQtyInput');
-          const qty = Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1);
-          addToCart(activeModalSku, qty);
+          addToCart(activeModalSku, 1);
           closeProductModal();
         }
       });
