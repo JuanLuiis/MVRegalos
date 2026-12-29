@@ -488,13 +488,8 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-5 sm:p-7">
-        <div class="md:col-span-7 flex flex-col gap-3">
-          <div id="modalArtwork" class="rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80 h-[48vh] sm:h-[62vh] min-h-[340px] max-h-[620px] flex items-center justify-center p-2 overflow-hidden">
-            <!-- Arte del producto -->
-          </div>
-          <div id="modalGalleryThumbs" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <!-- Miniaturas de fotos del producto -->
-          </div>
+        <div id="modalArtwork" class="md:col-span-7 rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80 h-[42vh] sm:h-[58vh] min-h-[300px] max-h-[560px] flex items-center justify-center p-3 overflow-hidden">
+          <!-- Arte SVG del producto -->
         </div>
 
         <div class="md:col-span-5 flex flex-col justify-between space-y-4">
@@ -520,38 +515,13 @@
               <span class="text-xs text-mvGrey-500">Precio por unidad orientativo</span>
               <span id="modalPrice" class="font-display text-2xl font-extrabold text-mvGrey-900">0,00 €</span>
             </div>
-            <div class="flex items-stretch gap-2.5">
-              <div class="inline-flex items-center rounded-xl bg-mvGrey-50 border border-mvGrey-200 shrink-0" role="group" aria-label="Selector de unidades">
-                <button
-                  id="modalQtyDecBtn"
-                  type="button"
-                  class="w-11 flex items-center justify-center text-mvGrey-800 hover:bg-mvGrey-100 rounded-l-xl font-bold text-lg cursor-pointer"
-                  aria-label="Restar unidad"
-                >−</button>
-                <input
-                  id="modalQtyInput"
-                  type="number"
-                  min="1"
-                  max="999"
-                  value="1"
-                  class="w-14 text-center bg-transparent text-sm font-extrabold text-mvGrey-900 focus:outline-none"
-                  aria-label="Cantidad de unidades"
-                />
-                <button
-                  id="modalQtyIncBtn"
-                  type="button"
-                  class="w-11 flex items-center justify-center text-mvGrey-800 hover:bg-mvGrey-100 rounded-r-xl font-bold text-lg cursor-pointer"
-                  aria-label="Sumar unidad"
-                >+</button>
-              </div>
-              <button
-                id="modalAddBtn"
-                type="button"
-                class="flex-1 py-3.5 px-5 rounded-xl bg-mvOrange-600 hover:bg-mvOrange-500 text-white font-semibold text-sm shadow-md shadow-mvOrange-600/20 transition cursor-pointer"
-              >
-                Añadir a la cesta
-              </button>
-            </div>
+            <button
+              id="modalAddBtn"
+              type="button"
+              class="w-full py-3 px-4 rounded-xl bg-mvOrange-600 hover:bg-mvOrange-500 text-white font-semibold text-sm shadow-md shadow-mvOrange-600/20 transition cursor-pointer"
+            >
+              Añadir unidad a la cesta
+            </button>
           </div>
         </div>
       </div>
@@ -4767,8 +4737,7 @@
             stock: String(p.stock || 'Stock disponible'),
             accent: String(p.accent || '#ea580c'),
             description: String(p.description || 'Referencia MV.'),
-            imageUrl: String(p.imageUrl || p.imagen_principal || ''),
-            images: Array.isArray(p.images) ? p.images : (Array.isArray(p.imagenes) ? p.imagenes : [])
+            imageUrl: String(p.imageUrl || p.imagen_principal || '')
           }));
           renderCatalog();
           renderCartUI();
@@ -4818,17 +4787,13 @@
     }
 
     // Genera una ilustración SVG limpia según categoría si no hay imagen externa
-    function renderProductArtwork(item, compact = true, priority = 'lazy', overrideUrl = '') {
-      const url = (overrideUrl || item.imageUrl || '').trim();
-      if (url !== '') {
-        const safeUrl = url.replace(/"/g, '&quot;');
+    function renderProductArtwork(item, compact = true, priority = 'lazy') {
+      if (item.imageUrl && item.imageUrl.trim() !== '') {
+        const safeUrl = item.imageUrl.replace(/"/g, '&quot;');
         const safeAlt = String(item.name || 'Producto MV').replace(/"/g, '&quot;');
         const loadingAttr = priority === 'high' ? 'eager' : 'lazy';
         const fetchAttr = priority === 'high' ? ' fetchpriority="high"' : '';
-        const imgClass = compact
-          ? 'w-full h-full object-contain p-1 product-visual-zoom'
-          : 'w-full h-full object-contain';
-        return `<img src="${safeUrl}" alt="${safeAlt}" loading="${loadingAttr}" decoding="async"${fetchAttr} onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="${imgClass}" />
+        return `<img src="${safeUrl}" alt="${safeAlt}" loading="${loadingAttr}" decoding="async"${fetchAttr} onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain p-1 product-visual-zoom" />
                 <div style="display:none;" class="w-full h-full items-center justify-center">${buildCategorySvg(item)}</div>`;
       }
       return `<div class="w-full h-full flex items-center justify-center product-visual-zoom ${compact ? 'p-4' : 'p-2'}">${buildCategorySvg(item)}</div>`;
@@ -5066,33 +5031,10 @@
     // =====================================================================
     let activeModalSku = null;
 
-    function getProductPhotos(item) {
-      const raw = [];
-      if (Array.isArray(item.images)) raw.push(...item.images);
-      if (Array.isArray(item.gallery)) raw.push(...item.gallery);
-      if (item.imageUrl) raw.push(item.imageUrl);
-      return [...new Set(raw.map(u => String(u || '').trim()).filter(Boolean))];
-    }
-
-    function setModalPhoto(item, url, activeIdx = 0) {
-      document.getElementById('modalArtwork').innerHTML = renderProductArtwork(item, false, 'high', url);
-      const thumbsEl = document.getElementById('modalGalleryThumbs');
-      if (!thumbsEl) return;
-      thumbsEl.querySelectorAll('[data-thumb-idx]').forEach(btn => {
-        const isActive = Number(btn.getAttribute('data-thumb-idx')) === activeIdx;
-        btn.className = `w-16 h-16 rounded-xl border p-1 bg-mvGrey-50 shrink-0 flex items-center justify-center transition cursor-pointer ${
-          isActive ? 'border-mvOrange-600 ring-2 ring-mvOrange-500/30' : 'border-mvGrey-200 hover:border-mvGrey-400'
-        }`;
-      });
-    }
-
     function openProductModal(sku) {
       const item = activeCatalog.find(p => p.sku === sku);
       if (!item) return;
       activeModalSku = item.sku;
-
-      const qtyInput = document.getElementById('modalQtyInput');
-      if (qtyInput) qtyInput.value = '1';
 
       document.getElementById('modalSku').textContent = item.sku;
       document.getElementById('modalCategory').textContent = item.category;
@@ -5101,35 +5043,7 @@
       document.getElementById('modalPackInfo').textContent = `${item.unidadLabel} (${item.unitsPerPack} uds)`;
       document.getElementById('modalStock').textContent = item.stock;
       document.getElementById('modalPrice').textContent = formatEur(item.unidadPrice);
-
-      const photos = getProductPhotos(item);
-      const thumbsEl = document.getElementById('modalGalleryThumbs');
-      if (photos.length > 0) {
-        setModalPhoto(item, photos[0], 0);
-      } else {
-        document.getElementById('modalArtwork').innerHTML = renderProductArtwork(item, false, 'high');
-      }
-
-      if (thumbsEl) {
-        if (photos.length > 1) {
-          thumbsEl.classList.remove('hidden');
-          thumbsEl.innerHTML = photos.map((url, idx) => {
-            const safeUrl = url.replace(/"/g, '&quot;');
-            return `<button type="button" data-thumb-idx="${idx}" class="w-16 h-16 rounded-xl border border-mvGrey-200 p-1 bg-mvGrey-50 shrink-0 flex items-center justify-center cursor-pointer">
-              <img src="${safeUrl}" alt="${item.name} foto ${idx + 1}" class="w-full h-full object-contain" />
-            </button>`;
-          }).join('');
-          thumbsEl.querySelectorAll('[data-thumb-idx]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const idx = Number(btn.getAttribute('data-thumb-idx'));
-              setModalPhoto(item, photos[idx], idx);
-            });
-          });
-        } else {
-          thumbsEl.classList.add('hidden');
-          thumbsEl.innerHTML = '';
-        }
-      }
+      document.getElementById('modalArtwork').innerHTML = renderProductArtwork(item, false, 'high');
 
       const modal = document.getElementById('productModal');
       modal.classList.remove('hidden');
@@ -5163,7 +5077,7 @@
       saveCart();
       renderCartUI();
       if (deltaBoxes > 0) {
-        showToast(`Añadidas ${deltaBoxes} ud(s) de ${item.sku} a tu pedido`);
+        showToast(`Añadida 1 ud de ${item.sku} a tu pedido`);
       }
     }
 
@@ -5408,27 +5322,9 @@
       document.getElementById('productModal')?.addEventListener('click', e => {
         if (e.target.id === 'productModal') closeProductModal();
       });
-      const modalQtyInput = document.getElementById('modalQtyInput');
-      const clampModalQty = () => {
-        if (!modalQtyInput) return 1;
-        const val = Math.max(1, Math.min(999, parseInt(modalQtyInput.value, 10) || 1));
-        modalQtyInput.value = String(val);
-        return val;
-      };
-      document.getElementById('modalQtyDecBtn')?.addEventListener('click', () => {
-        const cur = clampModalQty();
-        if (modalQtyInput) modalQtyInput.value = String(Math.max(1, cur - 1));
-      });
-      document.getElementById('modalQtyIncBtn')?.addEventListener('click', () => {
-        const cur = clampModalQty();
-        if (modalQtyInput) modalQtyInput.value = String(Math.min(999, cur + 1));
-      });
-      modalQtyInput?.addEventListener('change', clampModalQty);
-
       document.getElementById('modalAddBtn')?.addEventListener('click', () => {
         if (activeModalSku) {
-          const qty = clampModalQty();
-          addToCart(activeModalSku, qty);
+          addToCart(activeModalSku, 1);
           closeProductModal();
         }
       });
