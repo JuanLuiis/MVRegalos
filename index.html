@@ -452,7 +452,7 @@
        MODAL 1: VISTA RÁPIDA DE PRODUCTO MAYORISTA
   ====================================================================== -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-mvGrey-900/60 backdrop-blur-xs">
-    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-float border border-mvGrey-200 animate-[fadeIn_0.2s_ease]">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-float border border-mvGrey-200 animate-[fadeIn_0.2s_ease]">
       <div class="flex items-center justify-between px-6 py-4 border-b border-mvGrey-100">
         <span id="modalSku" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-mvGrey-100 text-mvGrey-700">SKU</span>
         <button id="closeModalBtn" type="button" class="p-2 rounded-xl text-mvGrey-500 hover:bg-mvGrey-100 hover:text-mvGrey-900 transition cursor-pointer" aria-label="Cerrar vista rápida">
@@ -462,12 +462,12 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 p-6">
-        <div id="modalArtwork" class="rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80 h-64 sm:h-80 flex items-center justify-center p-3 overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-5 sm:p-7">
+        <div id="modalArtwork" class="md:col-span-7 rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80 h-[42vh] sm:h-[58vh] min-h-[300px] max-h-[560px] flex items-center justify-center p-3 overflow-hidden">
           <!-- Arte SVG del producto -->
         </div>
 
-        <div class="flex flex-col justify-between space-y-4">
+        <div class="md:col-span-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2.5">
             <span id="modalCategory" class="text-xs font-semibold text-mvOrange-600 uppercase tracking-wider">Categoría</span>
             <h3 id="modalTitle" class="font-display text-xl font-extrabold text-mvGrey-900">Título</h3>
@@ -4926,7 +4926,7 @@
                   </span>
                 </div>
 
-                <div class="h-36 flex items-center justify-center">
+                <div class="h-64 sm:h-72 p-2 flex items-center justify-center">
                   ${renderProductArtwork(item, true)}
                 </div>
               </div>
@@ -5314,18 +5314,26 @@
         showToast('Cesta vaciada');
       });
 
-      // Enviar a WhatsApp
-      const sendWa = () => {
-        const msg = encodeURIComponent(buildOrderMessage());
-        const url = `https://wa.me/${BUSINESS_CONFIG.whatsappNumber}?text=${msg}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
-      };
-      document.getElementById('sendWhatsappOrderBtn')?.addEventListener('click', sendWa);
+      // Enviar a WhatsApp (usa enlace directo compatible con móvil, escritorio y bloqueadores de pop-ups)
+      function openWhatsAppChat(text) {
+        const msg = encodeURIComponent(text);
+        const url = `https://api.whatsapp.com/send?phone=${BUSINESS_CONFIG.whatsappNumber}&text=${msg}`;
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      document.getElementById('sendWhatsappOrderBtn')?.addEventListener('click', () => {
+        openWhatsAppChat(buildOrderMessage());
+      });
       document.getElementById('heroWhatsappBtn')?.addEventListener('click', () => {
-        const msg = encodeURIComponent(
+        openWhatsAppChat(
           `Hola MV Regalos (${BUSINESS_CONFIG.city}), me gustaría información sobre su catálogo al por mayor para bazares.`
         );
-        window.open(`https://wa.me/${BUSINESS_CONFIG.whatsappNumber}?text=${msg}`, '_blank', 'noopener,noreferrer');
       });
 
       // Copiar resumen al portapapeles (con fallback compatible en iframes)
