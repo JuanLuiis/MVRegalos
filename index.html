@@ -117,6 +117,12 @@
       width: 0%;
       transition: width 0.1s linear;
     }
+
+    /* Banner y modal de cookies (RGPD / LSSI) */
+    .mv-cookie-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
   </style>
 </head>
 
@@ -436,6 +442,9 @@
               <button id="footerCartBtn" type="button" class="text-left text-[#e2e8f0] hover:text-[#fb923c] transition cursor-pointer">
                 Abrir cesta de pedido
               </button>
+              <button id="footerCookiesBtn" type="button" class="text-left text-[#e2e8f0] hover:text-[#fb923c] transition cursor-pointer">
+                Configurar cookies
+              </button>
             </div>
           </div>
         </div>
@@ -588,6 +597,72 @@
         </div>
       </div>
     </aside>
+  </div>
+
+
+  <!-- =====================================================================
+       BANNER Y CONFIGURACIÓN DE COOKIES (RGPD / LSSI)
+       - Técnicas/necesarias (cesta y preferencia) activas por defecto.
+       - Analítica y marketing bloqueados hasta consentimiento explícito.
+  ====================================================================== -->
+  <div id="cookieBanner" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-lg z-50 hidden bg-white border border-mvGrey-200 rounded-2xl shadow-float p-5 space-y-3.5" role="dialog" aria-live="polite" aria-label="Configuración de cookies">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-mvOrange-600">Privacidad y Cookies</span>
+        <h2 class="font-display text-base font-extrabold text-mvGrey-900 mt-0.5">Tu control sobre las cookies</h2>
+      </div>
+    </div>
+    <p class="text-xs text-mvGrey-600 leading-relaxed">
+      Usamos almacenamiento técnico necesario para tu <strong>cesta de pedido</strong> y, solo si lo aceptas, cookies opcionales de analítica y marketing para mejorar el catálogo.
+    </p>
+    <div class="flex flex-wrap items-center gap-2 pt-1">
+      <button id="cookieAcceptAllBtn" type="button" class="flex-1 min-w-[120px] py-2.5 px-3.5 rounded-xl bg-mvOrange-600 hover:bg-mvOrange-500 text-white text-xs font-semibold transition cursor-pointer">
+        Aceptar todas
+      </button>
+      <button id="cookieRejectBtn" type="button" class="flex-1 min-w-[120px] py-2.5 px-3.5 rounded-xl bg-mvGrey-100 hover:bg-mvGrey-200 text-mvGrey-900 text-xs font-semibold transition cursor-pointer">
+        Solo necesarias
+      </button>
+      <button id="cookieOpenPrefsBtn" type="button" class="py-2.5 px-3 rounded-xl border border-mvGrey-200 hover:bg-mvGrey-50 text-mvGrey-700 text-xs font-semibold transition cursor-pointer">
+        Configurar
+      </button>
+    </div>
+  </div>
+
+  <div id="cookiePrefsModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 mv-cookie-backdrop" role="dialog" aria-modal="true" aria-labelledby="cookiePrefsTitle">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-mvGrey-200 shadow-float overflow-hidden">
+      <div class="px-6 py-4 border-b border-mvGrey-100 flex items-center justify-between">
+        <h3 id="cookiePrefsTitle" class="font-display text-lg font-extrabold text-mvGrey-900">Preferencias de cookies</h3>
+        <button id="cookieClosePrefsBtn" type="button" class="p-1.5 rounded-xl text-mvGrey-500 hover:bg-mvGrey-100 cursor-pointer" aria-label="Cerrar preferencias">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-mvGrey-50 border border-mvGrey-200/80">
+          <div>
+            <p class="font-bold text-mvGrey-900">Técnicas / Necesarias</p>
+            <p class="text-xs text-mvGrey-600 mt-0.5">Cesta de pedido mayorista y estado de tu consentimiento.</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0">Activas</span>
+        </div>
+        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-white border border-mvGrey-200 cursor-pointer">
+          <div>
+            <p class="font-bold text-mvGrey-900">Analítica y rendimiento</p>
+            <p class="text-xs text-mvGrey-600 mt-0.5">Métricas anónimas de visitas y búsquedas en el catálogo.</p>
+          </div>
+          <input id="cookieAnalyticsToggle" type="checkbox" class="mt-1 w-4 h-4 accent-mvOrange-600" />
+        </label>
+        <label class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-white border border-mvGrey-200 cursor-pointer">
+          <div>
+            <p class="font-bold text-mvGrey-900">Marketing / Remarketing</p>
+            <p class="text-xs text-mvGrey-600 mt-0.5">Píxeles o campañas personalizadas fuera de la tienda.</p>
+          </div>
+          <input id="cookieMarketingToggle" type="checkbox" class="mt-1 w-4 h-4 accent-mvOrange-600" />
+        </label>
+      </div>
+      <div class="px-6 py-4 bg-mvGrey-50 border-t border-mvGrey-100 flex items-center justify-end gap-2">
+        <button id="cookieSavePrefsBtn" type="button" class="px-4 py-2.5 rounded-xl bg-mvGrey-900 hover:bg-mvOrange-600 text-white text-xs font-semibold transition cursor-pointer">
+          Guardar preferencias
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Aviso flotante (toast) no intrusivo (sin usar alert()) -->
@@ -4762,10 +4837,13 @@
     }
 
     // Genera una ilustración SVG limpia según categoría si no hay imagen externa
-    function renderProductArtwork(item, compact = true) {
+    function renderProductArtwork(item, compact = true, priority = 'lazy') {
       if (item.imageUrl && item.imageUrl.trim() !== '') {
         const safeUrl = item.imageUrl.replace(/"/g, '&quot;');
-        return `<img src="${safeUrl}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain p-1 product-visual-zoom" />
+        const safeAlt = String(item.name || 'Producto MV').replace(/"/g, '&quot;');
+        const loadingAttr = priority === 'high' ? 'eager' : 'lazy';
+        const fetchAttr = priority === 'high' ? ' fetchpriority="high"' : '';
+        return `<img src="${safeUrl}" alt="${safeAlt}" loading="${loadingAttr}" decoding="async"${fetchAttr} onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain p-1 product-visual-zoom" />
                 <div style="display:none;" class="w-full h-full items-center justify-center">${buildCategorySvg(item)}</div>`;
       }
       return `<div class="w-full h-full flex items-center justify-center product-visual-zoom ${compact ? 'p-4' : 'p-2'}">${buildCategorySvg(item)}</div>`;
@@ -4891,7 +4969,7 @@
         ? 'grid grid-cols-1 gap-3.5'
         : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6';
 
-      grid.innerHTML = items.map(item => {
+      grid.innerHTML = items.map((item, idx) => {
         const unitPrice = item.unitsPerPack > 0 ? item.packPrice / item.unitsPerPack : item.packPrice;
         if (state.viewMode === 'list') {
           return `
@@ -4927,7 +5005,7 @@
                 </div>
 
                 <div class="h-64 sm:h-72 p-2 flex items-center justify-center">
-                  ${renderProductArtwork(item, true)}
+                  ${renderProductArtwork(item, true, idx < 4 ? 'high' : 'lazy')}
                 </div>
               </div>
 
@@ -5015,7 +5093,7 @@
       document.getElementById('modalPackInfo').textContent = `${item.packLabel} (${item.unitsPerPack} uds)`;
       document.getElementById('modalStock').textContent = item.stock;
       document.getElementById('modalPrice').textContent = formatEur(item.packPrice);
-      document.getElementById('modalArtwork').innerHTML = renderProductArtwork(item, false);
+      document.getElementById('modalArtwork').innerHTML = renderProductArtwork(item, false, 'high');
 
       const modal = document.getElementById('productModal');
       modal.classList.remove('hidden');
@@ -5188,6 +5266,94 @@
       if (overlay) overlay.classList.add('hidden');
     }
 
+
+    // =====================================================================
+    // GESTIÓN DE COOKIES Y CONSENTIMIENTO (RGPD / LSSI)
+    // =====================================================================
+    const COOKIE_CONSENT_NAME = 'mv_cookie_consent_v1';
+    const COOKIE_MAX_AGE_DAYS = 180;
+    const optionalScriptsLoaded = { analytics: false, marketing: false };
+
+    function setCookie(name, value, days) {
+      const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${name}=${encodeURIComponent(value)}; Max-Age=${days * 86400}; Path=/; SameSite=Lax${secure}`;
+    }
+
+    function getCookie(name) {
+      const prefix = `${name}=`;
+      for (const raw of (document.cookie ? document.cookie.split(';') : [])) {
+        const part = raw.trim();
+        if (part.startsWith(prefix)) {
+          try { return decodeURIComponent(part.slice(prefix.length)); } catch (_e) { return null; }
+        }
+      }
+      return null;
+    }
+
+    function readConsent() {
+      const raw = getCookie(COOKIE_CONSENT_NAME);
+      if (!raw) return null;
+      try {
+        const p = JSON.parse(raw);
+        return { necessary: true, analytics: Boolean(p.analytics), marketing: Boolean(p.marketing), updatedAt: p.updatedAt || '' };
+      } catch (_e) { return null; }
+    }
+
+    function applyConsent(consent) {
+      if (consent.analytics && !optionalScriptsLoaded.analytics) {
+        optionalScriptsLoaded.analytics = true;
+        window.dispatchEvent(new CustomEvent('mv:consent-analytics'));
+      }
+      if (consent.marketing && !optionalScriptsLoaded.marketing) {
+        optionalScriptsLoaded.marketing = true;
+        window.dispatchEvent(new CustomEvent('mv:consent-marketing'));
+      }
+    }
+
+    function saveConsent(analytics, marketing) {
+      const payload = { necessary: true, analytics: Boolean(analytics), marketing: Boolean(marketing), updatedAt: new Date().toISOString() };
+      setCookie(COOKIE_CONSENT_NAME, JSON.stringify(payload), COOKIE_MAX_AGE_DAYS);
+      applyConsent(payload);
+      document.getElementById('cookieBanner')?.classList.add('hidden');
+      const modal = document.getElementById('cookiePrefsModal');
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+      showToast('Preferencias de cookies guardadas');
+    }
+
+    function openCookiePrefs() {
+      const current = readConsent() || { analytics: false, marketing: false };
+      const aToggle = document.getElementById('cookieAnalyticsToggle');
+      const mToggle = document.getElementById('cookieMarketingToggle');
+      if (aToggle) aToggle.checked = Boolean(current.analytics);
+      if (mToggle) mToggle.checked = Boolean(current.marketing);
+      const modal = document.getElementById('cookiePrefsModal');
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+    }
+
+    function initCookieConsentUI() {
+      const existing = readConsent();
+      if (existing) applyConsent(existing);
+      else document.getElementById('cookieBanner')?.classList.remove('hidden');
+
+      document.getElementById('cookieAcceptAllBtn')?.addEventListener('click', () => saveConsent(true, true));
+      document.getElementById('cookieRejectBtn')?.addEventListener('click', () => saveConsent(false, false));
+      document.getElementById('cookieOpenPrefsBtn')?.addEventListener('click', openCookiePrefs);
+      document.getElementById('cookieClosePrefsBtn')?.addEventListener('click', () => {
+        const modal = document.getElementById('cookiePrefsModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+      });
+      document.getElementById('cookieSavePrefsBtn')?.addEventListener('click', () => {
+        saveConsent(
+          Boolean(document.getElementById('cookieAnalyticsToggle')?.checked),
+          Boolean(document.getElementById('cookieMarketingToggle')?.checked)
+        );
+      });
+      document.getElementById('footerCookiesBtn')?.addEventListener('click', openCookiePrefs);
+    }
+
     // =====================================================================
     // INICIALIZACIÓN DE EVENTOS Y ANIMACIONES DE SCROLL
     // =====================================================================
@@ -5198,6 +5364,7 @@
       renderCategories();
       renderCatalog();
       renderCartUI();
+      initCookieConsentUI();
       loadExternalCatalogIfAvailable();
 
       // Barra de progreso de scroll
